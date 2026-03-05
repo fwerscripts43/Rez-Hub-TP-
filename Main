@@ -3,24 +3,26 @@ local UIS = game:GetService("UserInputService")
 
 local character = player.Character or player.CharacterAdded:Wait()
 local hrp = character:WaitForChild("HumanoidRootPart")
+local humanoid = character:WaitForChild("Humanoid")
+
+local normalSpeed = humanoid.WalkSpeed
 
 -- GUI
 local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
 gui.Name = "RezHubTP"
 
 local frame = Instance.new("Frame", gui)
-frame.Size = UDim2.new(0,300,0,150)
+frame.Size = UDim2.new(0,350,0,200)
 frame.Position = UDim2.new(0.4,0,0.4,0)
 frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
 frame.BorderSizePixel = 0
 frame.Active = true
 frame.Draggable = true
-
 Instance.new("UICorner",frame)
 
 -- TITLE
 local title = Instance.new("TextLabel",frame)
-title.Size = UDim2.new(1,0,0,30)
+title.Size = UDim2.new(1,0,0,35)
 title.BackgroundTransparency = 1
 title.Text = "REZ HUB TP"
 title.TextColor3 = Color3.new(1,1,1)
@@ -29,8 +31,8 @@ title.Font = Enum.Font.SourceSansBold
 
 -- TP BUTTON
 local tpButton = Instance.new("TextButton",frame)
-tpButton.Size = UDim2.new(0,150,0,40)
-tpButton.Position = UDim2.new(0,10,0,40)
+tpButton.Size = UDim2.new(0,170,0,45)
+tpButton.Position = UDim2.new(0,10,0,45)
 tpButton.Text = "TP Forward"
 tpButton.BackgroundColor3 = Color3.fromRGB(40,40,40)
 tpButton.TextColor3 = Color3.new(1,1,1)
@@ -39,8 +41,8 @@ Instance.new("UICorner",tpButton)
 
 -- KEYBIND BOX
 local keyBox = Instance.new("TextBox",frame)
-keyBox.Size = UDim2.new(0,100,0,40)
-keyBox.Position = UDim2.new(0,170,0,40)
+keyBox.Size = UDim2.new(0,140,0,45)
+keyBox.Position = UDim2.new(0,190,0,45)
 keyBox.PlaceholderText = "Keybind"
 keyBox.Text = ""
 keyBox.BackgroundColor3 = Color3.fromRGB(40,40,40)
@@ -48,10 +50,31 @@ keyBox.TextColor3 = Color3.new(1,1,1)
 keyBox.TextScaled = true
 Instance.new("UICorner",keyBox)
 
+-- CHECKBOX
+local checkBox = Instance.new("TextButton",frame)
+checkBox.Size = UDim2.new(0,25,0,25)
+checkBox.Position = UDim2.new(0,10,0,100)
+checkBox.Text = ""
+checkBox.BackgroundColor3 = Color3.fromRGB(40,40,40)
+checkBox.TextColor3 = Color3.fromRGB(255,0,0) -- RED CHECK
+checkBox.TextScaled = true
+checkBox.Font = Enum.Font.SourceSansBold
+Instance.new("UICorner",checkBox)
+
+-- CHECKBOX LABEL
+local checkLabel = Instance.new("TextLabel",frame)
+checkLabel.Size = UDim2.new(0,200,0,25)
+checkLabel.Position = UDim2.new(0,45,0,100)
+checkLabel.BackgroundTransparency = 1
+checkLabel.Text = "Speed After TP"
+checkLabel.TextColor3 = Color3.new(1,1,1)
+checkLabel.TextScaled = true
+checkLabel.TextXAlignment = Enum.TextXAlignment.Left
+
 -- LOADING BAR BG
 local barBG = Instance.new("Frame",frame)
-barBG.Size = UDim2.new(0,260,0,15)
-barBG.Position = UDim2.new(0,20,0,100)
+barBG.Size = UDim2.new(0,310,0,15)
+barBG.Position = UDim2.new(0,20,0,150)
 barBG.BackgroundColor3 = Color3.fromRGB(40,40,40)
 Instance.new("UICorner",barBG)
 
@@ -63,6 +86,21 @@ Instance.new("UICorner",bar)
 
 local chosenKey = nil
 local busy = false
+local speedToggle = false
+
+-- CHECKBOX TOGGLE
+checkBox.MouseButton1Click:Connect(function()
+
+	speedToggle = not speedToggle
+
+	if speedToggle then
+		checkBox.Text = "✔"
+	else
+		checkBox.Text = ""
+		humanoid.WalkSpeed = normalSpeed
+	end
+
+end)
 
 -- KEYBIND SET
 keyBox.FocusLost:Connect(function()
@@ -89,8 +127,13 @@ local function doTP()
 
 	bar.Size = UDim2.new(1,0,1,0)
 
-	-- TELEPORT FORWARD
+	-- TELEPORT
 	hrp.CFrame = hrp.CFrame + (hrp.CFrame.LookVector * 25)
+
+	-- SPEED AFTER TP
+	if speedToggle then
+		humanoid.WalkSpeed = normalSpeed * 2
+	end
 
 	task.wait(0.2)
 	bar.Size = UDim2.new(0,0,1,0)
@@ -103,8 +146,11 @@ tpButton.MouseButton1Click:Connect(doTP)
 
 -- KEYBIND PRESS
 UIS.InputBegan:Connect(function(input,gameProcessed)
+
 	if gameProcessed then return end
+
 	if chosenKey and input.KeyCode == chosenKey then
 		doTP()
 	end
+
 end)
