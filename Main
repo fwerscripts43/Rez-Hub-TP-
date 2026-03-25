@@ -1,5 +1,18 @@
+local existing = game.Players.LocalPlayer.PlayerGui:FindFirstChild("RezHubTP") 
+if existing then
+	existing:Destroy()
+end
+-- GLOBAL ANTI-DUPLICATE (WORKS EVEN IF SCRIPT RUNS MULTIPLE TIMES)
+if _G.RezHubLoaded then
+	return
+end
+_G.RezHubLoaded = true
+
+-- delete the code above if u want, what it does is that if u run it twice it will delete the Script frame
+
 local player = game.Players.LocalPlayer
 local UIS = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
 
 local character = player.Character or player.CharacterAdded:Wait()
 local hrp = character:WaitForChild("HumanoidRootPart")
@@ -8,20 +21,23 @@ local humanoid = character:WaitForChild("Humanoid")
 local normalSpeed = humanoid.WalkSpeed
 
 -- GUI
-local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+local gui = Instance.new("ScreenGui")
 gui.Name = "RezHubTP"
+gui.Parent = player:WaitForChild("PlayerGui")
 
-local frame = Instance.new("Frame", gui)
-frame.Size = UDim2.new(0,350,0,200)
-frame.Position = UDim2.new(0.4,0,0.4,0)
+-- MAIN FRAME
+local frame = Instance.new("Frame")
+frame.Parent = gui
+frame.Size = UDim2.new(0,500,0,260)
+frame.Position = UDim2.new(0.35,0,0.35,0)
 frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
-frame.BorderSizePixel = 0
 frame.Active = true
 frame.Draggable = true
 Instance.new("UICorner",frame)
 
 -- TITLE
-local title = Instance.new("TextLabel",frame)
+local title = Instance.new("TextLabel")
+title.Parent = frame
 title.Size = UDim2.new(1,0,0,35)
 title.BackgroundTransparency = 1
 title.Text = "REZ HUB TP"
@@ -29,10 +45,84 @@ title.TextColor3 = Color3.new(1,1,1)
 title.TextScaled = true
 title.Font = Enum.Font.SourceSansBold
 
+-- SIDE SCROLL
+local sideScroll = Instance.new("ScrollingFrame")
+sideScroll.Parent = frame
+sideScroll.Size = UDim2.new(0,120,1,-35)
+sideScroll.Position = UDim2.new(0,0,0,35)
+sideScroll.BackgroundColor3 = Color3.fromRGB(30,30,30)
+sideScroll.ScrollBarThickness = 4
+sideScroll.CanvasSize = UDim2.new(0,0,0,200)
+
+-- CONTENT AREA
+local content = Instance.new("Frame")
+content.Parent = frame
+content.Size = UDim2.new(1,-120,1,-35)
+content.Position = UDim2.new(0,120,0,35)
+content.BackgroundTransparency = 1
+
+-- TAB BUTTON CREATOR
+local function createTab(text,y)
+	local btn = Instance.new("TextButton")
+	btn.Parent = sideScroll
+	btn.Size = UDim2.new(1,-10,0,40)
+	btn.Position = UDim2.new(0,5,0,y)
+	btn.Text = text
+	btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.TextScaled = true
+	Instance.new("UICorner",btn)
+	return btn
+end
+
+local mainTab = createTab("Main",5)
+local settingsTab = createTab("Settings",50)
+local tradeTab = createTab("Trade",95)
+
+-- MAIN PAGE
+local mainFrame = Instance.new("Frame")
+mainFrame.Parent = content
+mainFrame.Size = UDim2.new(1,0,1,0)
+mainFrame.BackgroundTransparency = 1
+
+-- SETTINGS PAGE
+local settingsFrame = Instance.new("Frame")
+settingsFrame.Parent = content
+settingsFrame.Size = UDim2.new(1,0,1,0)
+settingsFrame.BackgroundTransparency = 1
+settingsFrame.Visible = false
+
+-- TRADE PAGE
+local tradeFrame = Instance.new("Frame")
+tradeFrame.Parent = content
+tradeFrame.Size = UDim2.new(1,0,1,0)
+tradeFrame.BackgroundTransparency = 1
+tradeFrame.Visible = false
+
+-- TAB SWITCHING
+mainTab.MouseButton1Click:Connect(function()
+	mainFrame.Visible = true
+	settingsFrame.Visible = false
+	tradeFrame.Visible = false
+end)
+
+settingsTab.MouseButton1Click:Connect(function()
+	mainFrame.Visible = false
+	settingsFrame.Visible = true
+	tradeFrame.Visible = false
+end)
+
+tradeTab.MouseButton1Click:Connect(function()
+	mainFrame.Visible = false
+	settingsFrame.Visible = false
+	tradeFrame.Visible = true
+end)
+
 -- TP BUTTON
-local tpButton = Instance.new("TextButton",frame)
+local tpButton = Instance.new("TextButton")
+tpButton.Parent = mainFrame
 tpButton.Size = UDim2.new(0,170,0,45)
-tpButton.Position = UDim2.new(0,10,0,45)
+tpButton.Position = UDim2.new(0,10,0,10)
 tpButton.Text = "TP Forward"
 tpButton.BackgroundColor3 = Color3.fromRGB(40,40,40)
 tpButton.TextColor3 = Color3.new(1,1,1)
@@ -40,46 +130,47 @@ tpButton.TextScaled = true
 Instance.new("UICorner",tpButton)
 
 -- KEYBIND BOX
-local keyBox = Instance.new("TextBox",frame)
+local keyBox = Instance.new("TextBox")
+keyBox.Parent = mainFrame
 keyBox.Size = UDim2.new(0,140,0,45)
-keyBox.Position = UDim2.new(0,190,0,45)
+keyBox.Position = UDim2.new(0,190,0,10)
 keyBox.PlaceholderText = "Keybind"
-keyBox.Text = ""
 keyBox.BackgroundColor3 = Color3.fromRGB(40,40,40)
 keyBox.TextColor3 = Color3.new(1,1,1)
 keyBox.TextScaled = true
 Instance.new("UICorner",keyBox)
 
--- CHECKBOX
-local checkBox = Instance.new("TextButton",frame)
+-- SPEED CHECKBOX
+local checkBox = Instance.new("TextButton")
+checkBox.Parent = mainFrame
 checkBox.Size = UDim2.new(0,25,0,25)
-checkBox.Position = UDim2.new(0,10,0,100)
+checkBox.Position = UDim2.new(0,10,0,70)
 checkBox.Text = ""
 checkBox.BackgroundColor3 = Color3.fromRGB(40,40,40)
-checkBox.TextColor3 = Color3.fromRGB(255,0,0) -- RED CHECK
+checkBox.TextColor3 = Color3.fromRGB(255,0,0)
 checkBox.TextScaled = true
-checkBox.Font = Enum.Font.SourceSansBold
 Instance.new("UICorner",checkBox)
 
--- CHECKBOX LABEL
-local checkLabel = Instance.new("TextLabel",frame)
+local checkLabel = Instance.new("TextLabel")
+checkLabel.Parent = mainFrame
 checkLabel.Size = UDim2.new(0,200,0,25)
-checkLabel.Position = UDim2.new(0,45,0,100)
+checkLabel.Position = UDim2.new(0,45,0,70)
 checkLabel.BackgroundTransparency = 1
 checkLabel.Text = "Speed After TP"
 checkLabel.TextColor3 = Color3.new(1,1,1)
 checkLabel.TextScaled = true
 checkLabel.TextXAlignment = Enum.TextXAlignment.Left
 
--- LOADING BAR BG
-local barBG = Instance.new("Frame",frame)
-barBG.Size = UDim2.new(0,310,0,15)
-barBG.Position = UDim2.new(0,20,0,150)
+-- LOADING BAR
+local barBG = Instance.new("Frame")
+barBG.Parent = mainFrame
+barBG.Size = UDim2.new(0,330,0,15)
+barBG.Position = UDim2.new(0,10,0,120)
 barBG.BackgroundColor3 = Color3.fromRGB(40,40,40)
 Instance.new("UICorner",barBG)
 
--- LOADING BAR
-local bar = Instance.new("Frame",barBG)
+local bar = Instance.new("Frame")
+bar.Parent = barBG
 bar.Size = UDim2.new(0,0,1,0)
 bar.BackgroundColor3 = Color3.fromRGB(0,170,255)
 Instance.new("UICorner",bar)
@@ -88,69 +179,472 @@ local chosenKey = nil
 local busy = false
 local speedToggle = false
 
--- CHECKBOX TOGGLE
 checkBox.MouseButton1Click:Connect(function()
-
 	speedToggle = not speedToggle
-
 	if speedToggle then
 		checkBox.Text = "✔"
 	else
 		checkBox.Text = ""
 		humanoid.WalkSpeed = normalSpeed
 	end
-
 end)
 
--- KEYBIND SET
 keyBox.FocusLost:Connect(function()
 	if keyBox.Text ~= "" then
 		chosenKey = Enum.KeyCode[keyBox.Text:upper()]
 	end
 end)
 
--- TELEPORT FUNCTION
 local function doTP()
-
 	if busy then return end
 	busy = true
 
 	bar.Size = UDim2.new(0,0,1,0)
 
 	local start = tick()
-
 	while tick() - start < 1.5 do
-		local progress = (tick() - start) / 1.5
-		bar.Size = UDim2.new(progress,0,1,0)
+		bar.Size = UDim2.new((tick()-start)/1.5,0,1,0)
 		task.wait()
 	end
 
-	bar.Size = UDim2.new(1,0,1,0)
-
-	-- TELEPORT
 	hrp.CFrame = hrp.CFrame + (hrp.CFrame.LookVector * 25)
 
-	-- SPEED AFTER TP
 	if speedToggle then
-		humanoid.WalkSpeed = normalSpeed * 2
+		humanoid.WalkSpeed = normalSpeed * 1.04
 	end
 
-	task.wait(0.2)
 	bar.Size = UDim2.new(0,0,1,0)
-
 	busy = false
 end
 
--- BUTTON CLICK
 tpButton.MouseButton1Click:Connect(doTP)
 
--- KEYBIND PRESS
-UIS.InputBegan:Connect(function(input,gameProcessed)
-
-	if gameProcessed then return end
-
+UIS.InputBegan:Connect(function(input,gp)
+	if gp then return end
 	if chosenKey and input.KeyCode == chosenKey then
 		doTP()
 	end
+end)
+
+-- SETTINGS
+
+-- AUTO EXECUTE
+local autoExec = false
+
+local autoButton = Instance.new("TextButton")
+autoButton.Parent = settingsFrame
+autoButton.Size = UDim2.new(0,200,0,40)
+autoButton.Position = UDim2.new(0,10,0,10)
+autoButton.Text = "Auto Execute: OFF"
+autoButton.BackgroundColor3 = Color3.fromRGB(40,40,40)
+autoButton.TextColor3 = Color3.new(1,1,1)
+autoButton.TextScaled = true
+Instance.new("UICorner",autoButton)
+
+autoButton.MouseButton1Click:Connect(function()
+	autoExec = not autoExec
+	if autoExec then
+		autoButton.Text = "Auto Execute: ON"
+	else
+		autoButton.Text = "Auto Execute: OFF"
+	end
+end)
+
+-- OPTIMIZER TOGGLE
+local optimizerEnabled = false
+
+local optimizer = Instance.new("TextButton")
+optimizer.Parent = settingsFrame
+optimizer.Size = UDim2.new(0,200,0,40)
+optimizer.Position = UDim2.new(0,10,0,60)
+optimizer.Text = "Optimizer: OFF"
+optimizer.BackgroundColor3 = Color3.fromRGB(40,40,40)
+optimizer.TextColor3 = Color3.new(1,1,1)
+optimizer.TextScaled = true
+Instance.new("UICorner",optimizer)
+
+optimizer.MouseButton1Click:Connect(function()
+
+	optimizerEnabled = not optimizerEnabled
+
+	if optimizerEnabled then
+		optimizer.Text = "Optimizer: ON"
+
+		for _,v in pairs(workspace:GetDescendants()) do
+			if v:IsA("Decal") or v:IsA("Texture") then
+				v:Destroy()
+			end
+		end
+
+		for _,v in pairs(workspace:GetDescendants()) do
+			if v:IsA("Animator") then
+				for _,track in pairs(v:GetPlayingAnimationTracks()) do
+					track:Stop()
+				end
+			end
+		end
+
+		Lighting.GlobalShadows = false
+
+	else
+		optimizer.Text = "Optimizer: OFF"
+		Lighting.GlobalShadows = true
+	end
+
+end)
+-- X-RAY TOGGLE
+
+local xrayEnabled = false
+local savedTransparency = {}
+
+local xrayButton = Instance.new("TextButton")
+xrayButton.Parent = settingsFrame
+xrayButton.Size = UDim2.new(0,200,0,40)
+xrayButton.Position = UDim2.new(0,10,0,110)
+xrayButton.Text = "X-Ray: OFF"
+xrayButton.BackgroundColor3 = Color3.fromRGB(40,40,40)
+xrayButton.TextColor3 = Color3.new(1,1,1)
+xrayButton.TextScaled = true
+Instance.new("UICorner",xrayButton)
+
+local function enableXray()
+	for _,v in pairs(workspace:GetDescendants()) do
+		if v:IsA("BasePart") and not v:IsDescendantOf(player.Character) then
+			
+			-- ONLY affect visible parts
+			if v.Transparency < 1 then
+				
+				if savedTransparency[v] == nil then
+					savedTransparency[v] = v.Transparency
+				end
+
+				v.Transparency = 0.75
+			end
+
+		end
+	end
+end
+
+local function disableXray()
+	for part,val in pairs(savedTransparency) do
+		if part and part.Parent then
+			part.Transparency = val
+		end
+	end
+	savedTransparency = {}
+end
+
+xrayButton.MouseButton1Click:Connect(function()
+
+	xrayEnabled = not xrayEnabled
+
+	if xrayEnabled then
+		xrayButton.Text = "X-Ray: ON"
+		enableXray()
+	else
+		xrayButton.Text = "X-Ray: OFF"
+		disableXray()
+	end
+
+end)
+
+
+
+-- SEMI TP SYSTEM
+
+local semiEnabled = false
+local semiFrame
+
+local semiButton = Instance.new("TextButton")
+semiButton.Parent = settingsFrame
+semiButton.Size = UDim2.new(0,200,0,40)
+semiButton.Position = UDim2.new(0,10,0,160)
+semiButton.Text = "Semi TP: OFF"
+semiButton.BackgroundColor3 = Color3.fromRGB(40,40,40)
+semiButton.TextColor3 = Color3.new(1,1,1)
+semiButton.TextScaled = true
+Instance.new("UICorner",semiButton)
+
+
+
+-- BOX CREATOR
+local function createBox(position,name)
+
+	local part = Instance.new("Part")
+	part.Size = Vector3.new(6,1,6)
+	part.Anchored = true
+	part.CanCollide = false
+	part.Transparency = 0.4
+	part.Color = Color3.fromRGB(0,255,0)
+	part.Position = position
+	part.Name = name
+	part.Parent = workspace
+
+	local bill = Instance.new("BillboardGui")
+	bill.Parent = part
+	bill.Size = UDim2.new(0,120,0,30)
+	bill.AlwaysOnTop = true
+
+	local txt = Instance.new("TextLabel")
+	txt.Parent = bill
+	txt.Size = UDim2.new(1,0,1,0)
+	txt.BackgroundTransparency = 1
+	txt.Text = name
+	txt.TextScaled = true
+	txt.TextColor3 = Color3.new(1,1,1)
+
+	return part
+
+end
+
+
+
+-- PROXIMITY PROMPT WATCH
+game:GetService("ProximityPromptService").PromptButtonHoldBegan:Connect(function(prompt,playerWho)
+
+	if not semiEnabled then return end
+	if playerWho ~= player then return end
+
+	task.wait(prompt.HoldDuration * 1)
+
+	if not player.Character then return end
+	local root = player.Character:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+
+	if workspace:FindFirstChild("RightBaseBox") then
+		if (root.Position - workspace.RightBaseBox.Position).Magnitude < 7 then
+			root.CFrame = CFrame.new(-247,root.Position.Y,80)
+		end
+	end
+
+	if workspace:FindFirstChild("LeftBaseBox") then
+		if (root.Position - workspace.LeftBaseBox.Position).Magnitude < 7 then
+			root.CFrame = CFrame.new(-346,root.Position.Y,38)
+		end
+	end
+
+end)
+
+-- EQUIP FLYING CARPET
+local function equipCarpet()
+	local backpack = player:FindFirstChild("Backpack")
+	local character = player.Character
+
+	if not backpack or not character then return end
+
+	local tool = backpack:FindFirstChild("Flying Carpet")
+	if tool then
+		tool.Parent = character
+	end
+end
+
+-- SEMI TP BUTTON
+
+semiButton.MouseButton1Click:Connect(function()
+
+	semiEnabled = not semiEnabled
+
+	if semiEnabled then
+
+		semiButton.Text = "Semi TP: ON"
+
+		semiFrame = Instance.new("Frame")
+		semiFrame.Parent = gui
+		semiFrame.Size = UDim2.new(0,200,0,220)
+		semiFrame.Position = UDim2.new(0.7,0,0.35,0)
+		semiFrame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+		semiFrame.Active = true
+		semiFrame.Draggable = true
+		Instance.new("UICorner",semiFrame)
+
+		local function makeButton(text,y)
+
+			local b = Instance.new("TextButton")
+			b.Parent = semiFrame
+			b.Size = UDim2.new(1,-20,0,35)
+			b.Position = UDim2.new(0,10,0,y)
+			b.Text = text
+			b.BackgroundColor3 = Color3.fromRGB(40,40,40)
+			b.TextColor3 = Color3.new(1,1,1)
+			b.TextScaled = true
+			Instance.new("UICorner",b)
+
+			return b
+
+		end
+
+
+		local rightBase = makeButton("Right Base",10)
+		local leftBase = makeButton("Left Base",50)
+		local tpRight = makeButton("TP Right",90)
+		local tpLeft = makeButton("TP Left",130)
+
+
+
+		rightBase.MouseButton1Click:Connect(function()
+
+			if workspace:FindFirstChild("RightBaseBox") then
+				workspace.RightBaseBox:Destroy()
+			end
+
+			createBox(Vector3.new(-337,0.00000001,100),"RightBaseBox")
+			createBox(Vector3.new(-348,0.00000001,80),"Auto TP")
+
+		end)
+
+
+
+		leftBase.MouseButton1Click:Connect(function()
+
+			if workspace:FindFirstChild("LeftBaseBox") then
+				workspace.LeftBaseBox:Destroy()
+			end
+
+			createBox(Vector3.new(-337,0.00000001,21),"LeftBaseBox")
+			createBox(Vector3.new(-346,0.00000001,38),"Auto TP Left")
+
+		end)
+
+
+
+		tpRight.MouseButton1Click:Connect(function()
+
+	equipCarpet()
+	task.wait(0.1)
+
+	if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+		player.Character.HumanoidRootPart.CFrame =
+			CFrame.new(-337, player.Character.HumanoidRootPart.Position.Y,100)
+	end
+
+end)
+
+
+
+		tpLeft.MouseButton1Click:Connect(function()
+
+	equipCarpet()
+	task.wait(0.1)
+
+	if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+		player.Character.HumanoidRootPart.CFrame =
+			CFrame.new(-337, player.Character.HumanoidRootPart.Position.Y,21)
+	end
+
+end)
+
+	else
+
+		semiButton.Text = "Semi TP: OFF"
+
+		if semiFrame then
+			semiFrame:Destroy()
+			semiFrame = nil
+		end
+
+	end
+
+end)
+
+-- OUTLINE + TAB EFFECTS
+
+-- main frame outline
+local frameStroke = Instance.new("UIStroke")
+frameStroke.Parent = frame
+frameStroke.Thickness = 2
+frameStroke.Color = Color3.fromRGB(0,170,255)
+frameStroke.Transparency = 0.2
+
+local gradient = Instance.new("UIGradient")
+gradient.Parent = frameStroke
+gradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(0,170,255)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(0,255,180))
+}
+
+-- side scroll outline
+local sideStroke = Instance.new("UIStroke")
+sideStroke.Parent = sideScroll
+sideStroke.Thickness = 1.5
+sideStroke.Color = Color3.fromRGB(0,170,255)
+sideStroke.Transparency = 0.4
+
+-- tab button effects
+for _,btn in pairs(sideScroll:GetChildren()) do
+	if btn:IsA("TextButton") then
+
+		local stroke = Instance.new("UIStroke")
+		stroke.Parent = btn
+		stroke.Thickness = 1
+		stroke.Color = Color3.fromRGB(0,170,255)
+		stroke.Transparency = 0.5
+
+		btn.MouseEnter:Connect(function()
+			btn.BackgroundColor3 = Color3.fromRGB(0,170,255)
+		end)
+
+		btn.MouseLeave:Connect(function()
+			btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+		end)
+
+	end
+end
+
+local tradeMachineBtn = Instance.new("TextButton")
+tradeMachineBtn.Parent = tradeFrame
+tradeMachineBtn.Size = UDim2.new(0,200,0,45)
+tradeMachineBtn.Position = UDim2.new(0,10,0,10)
+tradeMachineBtn.Text = "Trade Machine"
+tradeMachineBtn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+tradeMachineBtn.TextColor3 = Color3.new(1,1,1)
+tradeMachineBtn.TextScaled = true
+Instance.new("UICorner",tradeMachineBtn)
+
+local tradeUI
+
+tradeMachineBtn.MouseButton1Click:Connect(function()
+
+	if tradeUI then
+		tradeUI:Destroy()
+		tradeUI = nil
+		return
+	end
+
+	tradeUI = Instance.new("Frame")
+	tradeUI.Parent = gui
+	tradeUI.Size = UDim2.new(0,220,0,160)
+	tradeUI.Position = UDim2.new(0.65,0,0.4,0)
+	tradeUI.BackgroundColor3 = Color3.fromRGB(25,25,25)
+	tradeUI.Active = true
+	tradeUI.Draggable = true
+	Instance.new("UICorner",tradeUI)
+
+	local function makeToggle(text,y)
+		local btn = Instance.new("TextButton")
+		btn.Parent = tradeUI
+		btn.Size = UDim2.new(1,-20,0,40)
+		btn.Position = UDim2.new(0,10,0,y)
+		btn.BackgroundColor3 = Color3.fromRGB(60,60,60)
+		btn.Text = text .. ": OFF"
+		btn.TextColor3 = Color3.new(1,1,1)
+		btn.TextScaled = true
+		Instance.new("UICorner",btn)
+
+		local enabled = false
+
+		btn.MouseButton1Click:Connect(function()
+			enabled = not enabled
+			if enabled then
+				btn.Text = text .. ": ON"
+				btn.BackgroundColor3 = Color3.fromRGB(0,200,0)
+			else
+				btn.Text = text .. ": OFF"
+				btn.BackgroundColor3 = Color3.fromRGB(60,60,60)
+			end
+		end)
+	end
+
+	makeToggle("Auto Accept",10)
+	makeToggle("Freeze Victim",60)
 
 end)
